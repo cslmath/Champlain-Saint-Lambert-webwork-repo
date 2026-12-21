@@ -1,0 +1,97 @@
+## DESCRIPTION
+## Calculus 3: triple integral multiple choice
+##             given rectangular box, order of integration
+## ENDDESCRIPTION
+
+DOCUMENT();
+
+loadMacros(
+  "PGstandard.pl",
+  "MathObjects.pl",
+  "PGgraphmacros.pl",
+  "PGML.pl",
+  "parserRadioButtons.pl",
+  "PGchoicemacros.pl",  # needed for NchooseK
+  "PGcourse.pl",
+);
+
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+$showPartialCorrectAnswers = 0;
+
+# Show the correct answer more often than not
+#    $numc : number of correct answers to show (1 or 0 in multiple choice)
+#    $showc : only if this equals 0 will the correct answer not appear
+$showc = random(0,9,1);
+$numc = 1;
+if ($showc == 0){$numc = 0;}
+
+# Set Parameters
+$xl = random(-9,5,1);
+$xu = $xl + random(1,4,1);
+do {$yl = random(-9,5,1);} until ($yl != $xl);
+$yu = $yl + random(1,4,1);
+do {$zl = random(-9,5,1);} until (($zl != $xl) && ($zl != $yl));
+$zu = $zl + random(1,4,1);
+
+@ints = ("\int_{$yl}^{$yu} \int_{$xl}^{$xu} \int_{$zl}^{$zu}",
+         "\int_{$xl}^{$xu} \int_{$yl}^{$yu} \int_{$zl}^{$zu}",
+         "\int_{$zl}^{$zu} \int_{$yl}^{$yu} \int_{$xl}^{$xu}",
+         "\int_{$yl}^{$yu} \int_{$zl}^{$zu} \int_{$xl}^{$xu}",
+         "\int_{$zl}^{$zu} \int_{$xl}^{$xu} \int_{$yl}^{$yu}",
+         "\int_{$xl}^{$xu} \int_{$zl}^{$zu} \int_{$yl}^{$yu}",
+         );
+         
+$ia = random(0,$#ints,1);
+
+$intorder = $ints[$ia]; # order of limits of integration to display
+
+# all answers to display
+@allAns = ("\( dz\,dx\,dy \)",
+          "\( dz\,dy\,dx \)",
+          "\( dx\,dy\,dz \)",
+          "\( dx\,dz\,dy \)",
+          "\( dy\,dx\,dz \)",
+          "\( dy\,dz\,dx \)",
+            );
+$correct = $allAns[$ia];
+
+# Use map and grep to extract the correct answer, and 
+#   create an array of incorrects.
+@corrAns = ($correct); 
+%yes = map{$_=>1} @corrAns;
+@incorrAns = grep(!defined $yes{$_}, @allAns);
+
+if ($numc == 1){ # show correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3); # choose 3 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons(
+    [[$correct,@randi],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4); # choose 4 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],"None of the above"],4);  # correct index 4
+    }
+
+BEGIN_PGML
+Let [`f(x,y,z)`] be continuous over the rectangular box [`B = [[$xl],[$xu]] \times [[$yl],[$yu]] \times [[$zl],[$zu]] `]. 
+
+Select the correct order of integration, if any, of [` [$intorder] f(x,y,z)\,dV `].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]*
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

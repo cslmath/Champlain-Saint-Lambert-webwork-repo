@@ -1,0 +1,81 @@
+## DESCRIPTION
+##  Calculus 3 quiz questions
+##   Plane parallel to coordinate plane through given point
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "PGchoicemacros.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT();                         # So no problem number given 
+$showPartialCorrectAnswers = 0; # set to 0 because multiple choice
+
+Context("Numeric");
+# Set parameters:
+#@vars = qw(a b c);
+#@slicev = NchooseK(scalar(@vars),3); # reorder the variables
+#@xyz = @vars[@slicev];
+#$x = $xyz[0]; $y = $xyz[1]; $z = $xyz[2];
+$a = non_zero_random(-9,9,2); #odd + or -
+$b = non_zero_random(2,10,2); # even +
+do {$c = non_zero_random(-9,-2,1)} until ($c != $a); # neg
+$cabs = abs($c);
+$aabs = abs($a);
+$pm = "-";
+if ($a < 0){$pm = "+";}
+
+@coordplane = ("yz","xz","xy");
+$ip = random(0,2,1);
+$plane = $coordplane[$ip];
+
+$numc = 1; # <- always display correct
+
+# The full list of answers of three categories (at least 4 in each)
+@allAns = ("\( x = $a \)",
+           "\( y = $b \)",
+           "\( z = $c \)",
+           "\( $a x + $b y - $cabs z = 0 \)",
+           "\( (x $pm $aabs) + (y - $b) + (z + $cabs) = 0 \)",
+           );
+$correct = $allAns[$ip];
+
+# Use map and grep to extract the correct answer, and 
+#   create an array of incorrects.
+@corrAns = ($correct); 
+%yes = map{$_=>1} @corrAns;
+@incorrAns = grep(!defined $yes{$_}, @allAns);
+    
+if ($numc == 1){ # show correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3); # choose 3 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons(
+    [[$correct,@randi],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4); # choose 4 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],"None of the above"],4);  # correct index 4
+    }
+
+BEGIN_PGML
+Select the equation, if any, of the plane that is parallel to the [`[$plane]`]-plane and that passes through the point [`([$a],[$b],[$c])`].  
+[@ $radio1->buttons() @]*  
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]*  
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

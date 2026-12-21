@@ -1,0 +1,62 @@
+## DESCRIPTION
+##   Directional derivative and partial derivative quiz question
+##      True / false
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+
+# Word and direction and partial to display
+@allWord = ("not equivalent","equivalent");
+@allDir = ("\hat{\imath}","\hat{\jmath}");
+@allPart = ("f_x(x,y)","f_y(x,y)");
+$id = random(0,1,1);
+$ip = random(0,1,1);
+$iw = random(0,1,1);
+
+$word = $allWord[$iw];
+$dir = $allDir[$id];
+$partial = $allPart[$ip];
+
+# Correctness condition checked:
+if ($iw == 0) {  # not eq
+    $correct = "True";
+    if ($id == $ip){$correct = "False";}
+    }
+else {   # eq
+    $correct = "False";
+    if ($id == $ip){$correct = "True";}
+}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+*True or false:* [` D_{\vec{u}}f(x,y) `] in the direction of [`\vec{u} = [$dir]`] is [$word] to [`[$partial]`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

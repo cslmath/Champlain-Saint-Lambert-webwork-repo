@@ -1,0 +1,56 @@
+## DESCRIPTION
+##   Directional derivative quiz question (non unit vector)
+##      True / false
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+# Set parameters
+@allExpres = ("f_x(x,y) + f_y(x,y)",
+             "\frac{\sqrt{2}}{2}\big( f_x(x,y) + f_y(x,y)\big)",
+             "\frac{2}{\sqrt{2}}\big( f_x(x,y) + f_y(x,y)\big)",
+             "\frac{1}{2}\big( f_x(x,y) + f_y(x,y)\big)",
+             );
+$ie = random(0,$#allExpres,1);
+$expres = $allExpres[$ie];
+
+# Correctness condition checked:
+if ($ie == 1) { 
+    $correct = "True";
+    }
+else { 
+    $correct = "False";
+}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+*True or false:* The rate of change of [`f(x,y)`] in the direction of [`\langle 1, 1 \rangle `] is [`[$expres]`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

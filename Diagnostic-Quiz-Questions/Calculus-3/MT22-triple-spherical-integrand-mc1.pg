@@ -1,0 +1,94 @@
+## DESCRIPTION
+##   Calculus 3: triple spherical integrand  multiple choice
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGchoicemacros.pl",
+    "PGcourse.pl",
+  );
+
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+# Show the correct answer more often than not
+#    $numc : number of correct answers to show (1 or 0 in multiple choice)
+#    $showc : only if this equals 0 will the correct answer not appear
+$showc = random(0,9,1);
+$numc = 1; 
+if ($showc == 0){$numc = 0;}
+
+# Set parameters
+$n = random(2,4,1);
+$np2 = $n + 2;
+$np1 = $n + 1;
+
+@allFun = ("x^2 y z",
+           "x y^2 z",
+           "x y z^2",
+             );
+$i = random(0,$#allFun,1);  # choose a function to display
+$fxyz = $allFun[$i];
+
+@allAns = ("\( \rho^6 \, \sin^4\phi \,\cos\phi \,\sin\theta \,\cos^2\theta \)",
+           "\( \rho^6 \,\sin^4\phi \,\cos\phi \,\sin^2\theta \,\cos\theta  \)",
+           "\( \rho^6 \,\sin^3\phi \,\cos^2\phi \,\sin\theta \,\cos\theta \)",
+           "\( \rho^4 \,\sin^3\phi \,\cos\phi \,\sin\theta \,\cos^2\theta \)",
+           "\( \rho^4 \,\sin^3\phi \,\cos\phi \,\sin^2\theta \,\cos\theta \)",
+           "\( \rho^4 \,\sin^2\phi \,\cos^2\phi \,\sin\theta \,\cos\theta \)",
+           );
+$correct = $allAns[$i];
+# Answer arrays
+#    @allAns: array of all possible answers (at least 5: 1 correct, 4 incorrect)
+#    @corrAns: array (1 element) containing correct answer
+#    @incorrAns: array of @allAns after correct is extracted (correctness
+#                depends on something in the code)
+#    @slicei = indices of subset of incorrects
+#    @randi = random subset of incorrects (3 or 4 elements)
+
+# Use map and grep to extract the correct answer, and 
+#   create an array of incorrects.
+@corrAns = ($correct); 
+%yes = map{$_=>1} @corrAns;
+@incorrAns = grep(!defined $yes{$_}, @allAns);
+    
+if ($numc == 1){ # show correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3); # choose 3 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons(
+    [[$correct,@randi],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4); # choose 4 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],"None of the above"],4);  # correct index 4
+    }
+#########################################################
+
+BEGIN_PGML
+Express in spherical coordinates: [` \displaystyle\iiint_{E} [$fxyz] \, dV =  \displaystyle\iiint_{E} `] [|__________|][`\,d\rho\,d\phi\,d\theta `], where the solid [`E`] is a spherical box.  
+
+Definition: spherical coordinates [`(\rho,\theta,\phi)`] where  
+- [`\rho\ge 0`] is the distance from the origin to a point [`P`],
+- [`\theta`] is the angle measured counterclockwise from the positive [`x`]-axis to the projection of [`P`] onto the [`xy`]-plane, and 
+- [`\phi`] is the  angle measured from the positive [`z`]-axis down to the line segment connecting the origin to [`P`].  
+
+Select the correct expression, if any, to fill in the blank.  
+[@ $radio1->buttons() @]*  
+END_PGML
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]*
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

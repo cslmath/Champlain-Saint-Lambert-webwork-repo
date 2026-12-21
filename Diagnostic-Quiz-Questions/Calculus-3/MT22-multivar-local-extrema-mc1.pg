@@ -1,0 +1,102 @@
+## DESCRIPTION
+## Calculus: multivariable local extrema multiple choice
+## ENDDESCRIPTION
+
+DOCUMENT();
+
+loadMacros(
+  "PGstandard.pl",
+  "MathObjects.pl",
+  "PGgraphmacros.pl",
+  "PGML.pl",
+  "parserRadioButtons.pl",
+  "PGchoicemacros.pl",  # needed for NchooseK
+  "PGcourse.pl",
+);
+
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+$showPartialCorrectAnswers = 0;
+
+# Show the correct answer more often than not
+#    $numc : number of correct answers to show (1 or 0 in multiple choice)
+#    $showc : only if this equals 0 will the correct answer not appear
+#$showc = random(0,9,1);
+$numc = 1;  # <= always 1 here because we only have 4 possible answers
+#if ($showc == 0){$numc = 0;}
+
+# Set parameters
+$a = random(-10,10);
+$b = random(-10,10);
+## f1 has a saddle point at (a,b)
+$fxx = non_zero_random(-9,9,1);
+$fyy = non_zero_random(-9,9,1);
+$fxy = random(-9,9,1);
+$Dxy = $fxx*($fyy) - ($fxy)**2;
+
+
+# all answers to display
+#$noneString = "None of the above";
+
+@allAns = ("\( f\) has a local minimum at \( ($a,$b) \)",
+           "\( f\) has a local maximum at \( ($a,$b) \)",
+           "\( f \) has a saddle point at \( ($a,$b) \)",
+           "With the given information, it is not possible to classify the point \( ($a,$b) \)",
+    );
+if ($Dxy < 0){
+    $correct = $allAns[2];
+    }
+elsif ($Dxy > 0){
+    if ($fxx < 0){
+        $correct = $allAns[1];
+        }
+    else {
+        $correct = $allAns[0];
+    }
+    }
+else {
+    $correct = $allAns[3];
+    }
+
+# Use map and grep to extract the correct answer, and 
+#   create an array of incorrects.
+@corrAns = ($correct); 
+%yes = map{$_=>1} @corrAns;
+@incorrAns = grep(!defined $yes{$_}, @allAns);
+
+if ($numc == 1){ # show correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3); # choose 3 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons(
+    [[$correct,@randi],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4); # choose 4 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],"None of the above"],4);  # correct index 4
+    }
+
+BEGIN_PGML
+The function [`f`] has  continuous
+second derivatives, and [`\nabla f ([$a], [$b]) = \vec{0}`].
+
+Suppose [`f_{xx}([$a],[$b]) = [$fxx]`], [`f_{xy}([$a],[$b]) = [$fxy]`], and [`f_{yy}([$a],[$b]) = [$fyy].`]
+
+Select the correct classification, if any, of [`([$a],[$b])`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]*
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

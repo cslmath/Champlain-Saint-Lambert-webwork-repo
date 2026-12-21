@@ -1,0 +1,71 @@
+## DESCRIPTION
+##    Calculus 3: partial derivative notation (true/false)
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "PGchoicemacros.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+# Set variables
+@allvar = qw(u v s t r w);
+@slice = NchooseK(scalar(@allvar),2);
+@var = @allvar[@slice];
+$x = $var[0];
+$y = $var[1];
+#$x = "p";
+#$y = "q";
+@fun = qw(f g h);
+$in = random(0,$#fun,1);
+$f = $fun[$in];
+
+#    Set word and symbol to appear
+@Lhs = ("\frac{\partial^2 {$f} }{\partial {$x} \partial {$y}}",
+        "\frac{\partial^2 {$f} }{\partial {$y} \partial {$x}}",
+        );
+@Rhs = ("{$f}_{$y $x}",
+        "{$f}_{$x $y}",
+        );
+$il = random(0,1,1);
+$ir = random(0,1,1);
+
+$dinot = $Lhs[$il];
+$subnot = $Rhs[$ir];
+
+# Condition that determines the truth of the statement. 
+# Correctness condition checked:
+if ($il == $ir)
+   {$correct = "True";}
+else
+   {$correct = "False";}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+*True or false:* The notation [``[$dinot]``] is equivalent to the notation [`` [$subnot]``].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

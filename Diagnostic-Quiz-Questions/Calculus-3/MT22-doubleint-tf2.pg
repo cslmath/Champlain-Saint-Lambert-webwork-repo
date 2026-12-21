@@ -1,0 +1,60 @@
+## DESCRIPTION
+##   Calculus 3: double integral iterated limits
+##      True / false
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGchoicemacros.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+@allLim = qw(a b c d p q r t);
+@slicev = NchooseK(scalar(@allLim),4);
+@lim = @allLim[@slicev];
+$a = $lim[0];
+$b = $lim[1];
+$c = $lim[2];
+$d = $lim[3];
+# Set parameters
+@allAns = ("x","y",);
+$iv = random(0,1,1);
+$var = $allAns[$iv];
+
+# Correctness condition checked:
+if ($iv == 1) { 
+    $correct = "True";
+    }
+else { 
+    $correct = "False";
+}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+*True or false:* In the iterated integral [` \int_{[$a]}^{[$b]} \int_{[$c]}^{[$d]} f(x,y) \, dx \,dy`], the limits [`[$c]`] and [`[$d]`] can be constants or functions of [`[$var]`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();
