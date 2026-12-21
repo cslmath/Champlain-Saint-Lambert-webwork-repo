@@ -1,0 +1,152 @@
+## DESCRIPTION
+## Calculus: double integral Cartesian multiple choice
+##         given the limits of integration, choose the correct graph
+## ENDDESCRIPTION
+
+DOCUMENT();
+
+loadMacros(
+  "PGstandard.pl",
+  "MathObjects.pl",
+  "PGgraphmacros.pl",
+  "PGML.pl",
+  "PGtikz.pl",
+  "parserRadioButtons.pl",
+  "PGchoicemacros.pl",  # needed for NchooseK
+  "PGcourse.pl",
+);
+
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+Context()->variables->add(a=>"Real",b=>"Real",c=>"Real",dx=>"Real",dy=>"Real");
+
+# Set parameters and answer arrays
+@allDisp = ("\int_{0}^{4} \int_{y/2}^{2} f(x,y) dx\, dy",  # Graph A, 0
+            "\int_{0}^{4} \int_{0}^{y/2} f(x,y) dx\, dy",  # Graph B, 1
+            "\int_{0}^{2} \int_{0}^{2y} f(x,y) dx\, dy",   # Graph C, 2
+            "\int_{0}^{2} \int_{2y}^{4} f(x,y) dx\, dy",   # Graph D, 3
+            "\int_{0}^{2} \int_{y/2}^{4} f(x,y) dx\, dy",  # None of the above
+            "\int_{0}^{2} \int_{0}^{2x} f(x,y) dy\, dx",   # Graph A, 5
+            "\int_{0}^{2} \int_{2x}^{4} f(x,y) dy\, dx",   # Graph B, 6
+            "\int_{0}^{4} \int_{x/2}^{2} f(x,y) dy\, dx",   # Graph C, 7
+            "\int_{0}^{4} \int_{0}^{x/2} f(x,y) dy\, dx",   # Graph D, 8
+            "\int_{0}^{4} \int_{0}^{2x} f(x,y) dy\, dx",  # None of the above
+            );
+$id = random(0,$#allDisp,1);  
+$intdisp = $allDisp[$id];
+
+@allAns = ("Graph A", "Graph B", "Graph C", "Graph D",);
+
+# if the correct answer displays or not  (variable $numc = number correct)
+if ($id%5 != 4){
+    $correct = $allAns[$id%5];
+    $numc = 1;
+    }
+else {
+    $numc = 0;
+    }
+    
+# Use map and grep to extract the correct answer, and 
+#   create an array of incorrects.
+@corrAns = ($correct); 
+%yes = map{$_=>1} @corrAns;
+@incorrAns = grep(!defined $yes{$_}, @allAns);
+
+#================================================
+# Draw the graphs
+$width = 150;
+$tsize = 150;
+$graph1 = createTikZImage();
+$graph1->tikzLibraries("arrows.meta");
+$graph1->BEGIN_TIKZ
+% \draw [help lines,thin] (0,0) grid (4,4);
+  \filldraw[gray] (2,0) -- (2,4) -- (0,0);
+  \draw[black] (0,4) -- (2,4);
+  \draw[black] (0,0) -- (2,4) -- (2,0);
+  \draw[->,thick] (0,0) -- (4.5,0) node[above,outer sep=2pt]{\(x\)};
+  \draw[->,thick] (0,0) -- (0,4.3) node[right,outer sep=2pt]{\(y\)};
+  \node[black,below] at (2,0) {2};
+  \node[black,left] at (0,4) {4};
+  \node[black,below left] at (0,0) {0};
+END_TIKZ
+
+$graph2 = createTikZImage();
+$graph2->tikzLibraries("arrows.meta");
+$graph2->BEGIN_TIKZ
+% \draw [help lines,thin] (0,0) grid (4,4);
+  \filldraw[gray] (0,4) -- (2,4) -- (0,0);
+  \draw[black] (0,4) -- (2,4);
+  \draw[black] (0,0) -- (2,4) -- (2,0);
+  \draw[->,thick] (0,0) -- (4.5,0) node[above,outer sep=2pt]{\(x\)};
+  \draw[->,thick] (0,0) -- (0,4.3) node[right,outer sep=2pt]{\(y\)};
+  \node[black,below] at (2,0) {2};
+  \node[black,left] at (0,4) {4};
+  \node[black,below left] at (0,0) {0};
+END_TIKZ
+
+$graph3 = createTikZImage();
+$graph3->tikzLibraries("arrows.meta");
+$graph3->BEGIN_TIKZ
+% \draw [help lines,thin] (0,0) grid (4,4);
+  \filldraw[gray] (0,2) -- (4,2) -- (0,0);
+  \draw[black] (0,2) -- (4,2);
+  \draw[black] (0,0) -- (4,2) -- (4,0);
+  \draw[->,thick] (0,0) -- (4.5,0) node[above,outer sep=2pt]{\(x\)};
+  \draw[->,thick] (0,0) -- (0,4.3) node[right,outer sep=2pt]{\(y\)};
+  \node[black,below] at (4,0) {4};
+  \node[black,left] at (0,2) {2};
+  \node[black,below left] at (0,0) {0};
+END_TIKZ
+
+$graph4 = createTikZImage();
+$graph4->tikzLibraries("arrows.meta");
+$graph4->BEGIN_TIKZ
+% \draw [help lines,thin] (0,0) grid (4,4);
+  \filldraw[gray] (4,0) -- (4,2) -- (0,0);
+  \draw[black] (0,2) -- (4,2);
+  \draw[black] (0,0) -- (4,2) -- (4,0);
+  \draw[->,thick] (0,0) -- (4.5,0) node[above,outer sep=2pt]{\(x\)};
+  \draw[->,thick] (0,0) -- (0,4.3) node[right,outer sep=2pt]{\(y\)};
+  \node[black,below] at (4,0) {4};
+  \node[black,left] at (0,2) {2};
+  \node[black,below left] at (0,0) {0};
+END_TIKZ
+
+if ($numc == 1){ # show correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3); # choose 3 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons(
+    [[$correct,@randi],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4); # choose 4 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],"None of the above"],4);  # correct index 4
+    }
+
+BEGIN_PGML
+Select the correct graph, if any, of the region of integration (shaded in grey) for the double integral: [`` [$intdisp]  ``]. 
+
+>> A: [@ image($graph1, width => $width, tex_size => $tsize) @]* 
+   B: [@ image($graph2, width => $width, tex_size => $tsize) @]* 
+   C: [@ image($graph3, width => $width, tex_size => $tsize), @]* 
+   D: [@ image($graph4, width => $width, tex_size => $tsize), @]*  
+   <<
+
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]*
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

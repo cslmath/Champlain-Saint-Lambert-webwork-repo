@@ -1,0 +1,56 @@
+## DESCRIPTION
+##   Calculus 3: Double integrals - Order of integration reversed
+##      True / false
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+# set parameters
+$a = random(2,6,1);
+@allLim = ("\int_{0}^x \int_{0}^{$a}",
+           "\int_{0}^{$a} \int_{y}^{$a}",
+           "\int_{0}^{$a} \int_{0}^y",
+           );
+$iw = random(0,$#allLim,1);
+$intlim = $allLim[$iw];
+
+# Correctness condition checked:
+if ($iw == 1) {
+    $correct = "True";
+    }
+else {  
+    $correct = "False";
+}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+*True or false:* [` \int_{0}^{[$a]} \int_{0}^x f(x,y)dy\,dx =  [$intlim] f(x,y)dx\,dy`]  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

@@ -1,0 +1,133 @@
+## DESCRIPTION
+## Multivariable Calculus quiz question : second partials (unmixed)
+## END DESCRIPTION
+
+DOCUMENT();
+
+loadMacros(
+  "PGstandard.pl",
+  "PGchoicemacros.pl",
+  "MathObjects.pl",
+  "PGML.pl",
+  "PGtikz.pl",
+  "parserRadioButtons.pl",
+  "MathObjects.pl",
+  "PGcourse.pl",
+);
+
+Context("Numeric");
+TEXT(beginproblem());
+$showPartialCorrectAnswers = 0;
+
+# Set parameters
+@Pts = ("A","B","C","D","E","F");
+$ip = random(0,$#Pts,1);
+$incdec = random(0,1,1); 
+$point = $Pts[$ip];
+
+# Show the correct answer more often than not
+#    $numc : number of correct answers to show (1 or 0 in multiple choice)
+#    $showc : only if this equals 0 will the correct answer not appear
+$showc = random(0,9,1);
+$numc = 1;
+if ($showc == 0){$numc = 0;}
+
+if ($incdec == 1){
+    @fxsign = (">","=","<","<",">","<");
+    @fysign = ("<",">","=","<",">",">");
+    }
+else {
+    @fxsign = ("<","=",">",">","<",">");
+    @fysign = (">","<","=",">","<","<");
+    }
+@allCond = ();    
+foreach my $i (0..5){
+	$allCond[$i] = "\( f_x $fxsign[$i] 0\) and \( f_y $fysign[$i] 0\)";
+}
+$cond = $allCond[$ip];
+
+# Answer arrays
+#    @allAns: array of all possible answers (at least 5: 1 correct, >=4 incorrect)
+#    @corrAns: array (1 element) containing correct answer
+#    @incorrAns: array of @allAns after correct is extracted (correctness
+#                depends on something in the code)
+#    @slicei = indices of subset of incorrects
+#    @randi = random subset of incorrects (3 or 4 elements)
+@allAns = ("Point \(A\)", 
+           "Point \(B\)",  
+           "Point \(C\)", 
+           "Point \(D\)",  
+           "Point \(E\)", 
+           "Point \(F\)",  
+        );
+
+# Correct answer depends on point chosen and whether k values increase or decrease
+if ($incdec == 1){  # increasing
+    @kval = (2, 4, 6, 8, 10);
+    }
+else {
+    @kval = (10, 8, 6, 4, 2);
+    }
+$correct = $allAns[$ip];
+
+# Extract the correct answer: use map and grep
+@corrAns = ();
+push(@corrAns,$correct);
+%yes = map{$_=>1} @corrAns;
+@incorrAns = grep(!defined $yes{$_}, @allAns);
+
+if ($numc == 1){  # show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3);  #choose 3 incorrect ans
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[$correct,@randi,],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4);  #choose 4 incorrect ans
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],
+    "None of the above"],4); # correct index 4
+}
+
+# Draw the graph
+$graph_image = createTikZImage();
+$graph_image->tikzLibraries("arrows.meta");
+$graph_image->BEGIN_TIKZ
+%  \draw [help lines,thin] (-4,-4) grid (4,4);
+  \draw[->,thick] (-3.8,0) -- (3.8,0) node[above left,outer sep=2pt]{\(x\)};
+  \draw[->,thick] (0,-3.8) -- (0,3.8) node[below right,outer sep=2pt]{\(y\)};
+  \draw[blue] (0,0) circle (1.414213562 cm);
+  \draw[blue] (0,0) circle (2 cm);
+  \draw[blue] (0,0) circle (2.449489743 cm);
+  \draw[blue] (0,0) circle (2.828427125 cm);
+  \draw[blue] (0,0) circle (3.16227766 cm);
+  \node[red] at (1,1) {\( {$kval[0]} \)};
+  \node[red] at (1.414,1.414) {\( {$kval[1]} \)};
+  \node[red] at (1.732,1.732) {\( {$kval[2]} \)};
+  \node[red] at (2,2) {\( {$kval[3]} \)};
+  \node[red] at (2.236,2.236) {\( {$kval[4]} \)};
+  \filldraw[black] (1.414,-1.414) circle (2pt) node[right] {\(A\)};
+  \filldraw[black] (0,2.4495) circle (2pt) node[above right] {\(B\)};
+  \filldraw[black] (-2.828,0) circle (2pt) node[above right] {\(C\)};
+  \filldraw[black] (-1.732,-1.732) circle (2pt) node[right] {\(D\)};
+  \filldraw[black] (2.1213,1.22475) circle (2pt) node[right] {\(E\)};
+  \filldraw[black] (-1.414,2.4494) circle (2pt) node[right] {\(F\)};
+END_TIKZ
+
+BEGIN_PGML
+Given a contour map of the function [` z=f(x,y) `] with six points labelled [`A,`] [`B,`] [`C,`] [`D,`] [`E`] and [`F`].  
+[@ image($graph_image, width => 300, tex_size => 1000) @]*
+
+Select the correct point, if any, for which [$cond]*.  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,63 @@
+## DESCRIPTION
+##    Calculus 3: Order of integration - binary answer
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+# Set Parameters
+$a = random(-9,5,1);
+$b = $a + random(1,4,1);
+do {$c = random(-9,5,1);} until ($c != $a);
+$d = $c + random(1,4,1);
+
+@order = ("dy\,dx",
+          "dx\,dy",
+          );
+@ints = ("\int_{$a}^{$b} \int_{$c}^{$d}",
+         "\int_{$c}^{$d} \int_{$a}^{$b}",
+         );
+         
+$ix = random(0,1,1);
+$iy = random(0,1,1);
+
+$dA = $order[$ix];
+$intorder = $ints[$iy];
+
+# Condition for correctness.
+$correct = "False";
+if ($ix == $iy){$correct = "True";}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+Let [`f(x,y)`] be continuous over the region [`R = [[$a],[$b]]\times[[$c],[$d]]`]. 
+
+*True or False.* If [` [$intorder] f(x,y) \, dA`], then [`dA = [$dA]`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

@@ -1,0 +1,132 @@
+## DESCRIPTION
+## Calculus: multivariable differentials multiple choice
+## ENDDESCRIPTION
+
+DOCUMENT();
+
+loadMacros(
+  "PGstandard.pl",
+  "MathObjects.pl",
+  "PGgraphmacros.pl",
+  "PGML.pl",
+  "parserRadioButtons.pl",
+  "PGchoicemacros.pl",  # needed for NchooseK
+  "PGcourse.pl",
+);
+
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+$showPartialCorrectAnswers = 0;
+
+# Show the correct answer more often than not
+#    $numc : number of correct answers to show (1 or 0 in multiple choice)
+#    $showc : only if this equals 0 will the correct answer not appear
+$showc = random(0,9,1);
+$numc = 1;
+if ($showc == 0){$numc = 0;}
+
+# Set parameters
+$a1 = non_zero_random(-5,9);
+$b1 = non_zero_random(-9,9);
+#$dx = non_zero_random(-0.5,0.5,0.25);
+$dx = list_random(-0.5,-0.3,-0.25,-0.2,0.2,0.25,0.3,0.5);
+do {$dy = list_random(-0.5,-0.3,-0.25,-0.2,0.2,0.25,0.3,0.5);} 
+   until (abs($dy) != abs($dx));
+$a2 = $a1 + $dx;
+$b2 = $b1 + $dy;
+$mdx = -($dx);  # perl: put brackets around variable that could be negative 
+$mdy = -($dy);
+$fab = random(13,20,1);
+$fab = $fab*random(-1,1,2); # Plus minus
+$fxab = random(9.1,11.9,0.2);  # odd number
+$fxab = $fxab*random(-1,1,2);  # + / -
+$fyab = random(12.2,16.2,0.2);  # even number
+$fyab = $fyab*random(-1,1,2);  # + / -
+
+Context()->variables->add(a=>"Real",b=>"Real",c=>"Real",dx=>"Real",dy=>"Real");
+$Lxy = Compute("a + b*dx + c*dy");
+
+#$yes = $fab + ($fxab)*($dx) + ($fyab)*($dy);  #correct answer
+# Distractors
+$c1 = $fab;
+$c2 = $fxab;
+$c3 = $fyab;
+$yes = $Lxy -> eval(a=>$c1,b=>$c2,c=>$c3,dx=>$dx,dy=>$dy);
+
+#"f0 \( f($a2,$b2) \approx $c1 + ($c2)\cdot($dx) + ($c3)\cdot($mdy) \)",
+$no0 = $Lxy -> eval(a=>$c1, b=>$c2, c=>$c3, dx=>$dx, dy=>$mdy);
+
+#"f1 \( f($a2,$b2) \approx $c1 + ($c2)\cdot($mdx) + ($c3)\cdot($dy) \)",
+$no1 = $Lxy -> eval(a=>$c1, b=>$c2, c=>$c3, dx=>$mdx, dy=>$dy);
+
+#"f2 \( f($a2,$b2) \approx $c1 + ($c2)\cdot($dx) + ($c3)\cdot($mdy) \)",
+$no2 = $Lxy -> eval(a=>$c1, b=>$c2, c=>$c3, dx=>$mdx, dy=>$mdy);
+
+#"f3 \( f($a2,$b2) \approx $c1 + ($c2)\cdot($mdx) + ($c3)\cdot($mdy) \)",
+$no3 = $Lxy -> eval(a=>"0", b=>$c2, c=>$c3, dx=>$dx, dy=>$dy);
+
+#"f4 \( f($a2,$b2) \approx ($c2)\cdot($dx) + ($c3)\cdot($dy) \)",
+$no4 = $Lxy -> eval(a=>"0", b=>$c2, c=>$c3, dx=>$mdx, dy=>$dy);
+
+#"f5 \( f($a2,$b2) \approx ($c2)\cdot($mdx) + ($c3)\cdot($dy) \)",
+$no5 = $Lxy -> eval(a=>"0", b=>$c2, c=>$c3, dx=>$dx, dy=>$mdy);
+
+#"f6 \( f($a2,$b2) \approx ($c2)\cdot($dx) + ($c3)\cdot($mdy) \)",
+$no6 = $Lxy -> eval(a=>"0", b=>$c2, c=>$c3, dx=>$mdx, dy=>$mdy);
+
+
+$yno0 = $yes - $no0;
+$yno1 = $yes - $no1;
+$yno2 = $yes - $no2;
+$yno3 = $yes - $no3;
+$yno4 = $yes - $no4;
+$yno5 = $yes - $no5;
+$yno6 = $yes - $no6;
+
+# all answers to display
+#$noneString = "None of the above";
+@allAns = ("\( f($a2,$b2) \approx  $fab + ($fxab)\cdot($dx) + ($fyab)\cdot($dy)\)",
+"\( f($a2,$b2) \approx $c1 + ($c2)\cdot($dx) + ($c3)\cdot($mdy)  \)",
+"\( f($a2,$b2) \approx $c1 + ($c2)\cdot($mdx) + ($c3)\cdot($dy)  \)",
+"\( f($a2,$b2) \approx $c1 + ($c2)\cdot($mdx) + ($c3)\cdot($mdy)  \)",
+"\( f($a2,$b2) \approx ($c2)\cdot($dx) + ($c3)\cdot($dy)  \)",
+"\( f($a2,$b2) \approx ($c2)\cdot($mdx) + ($c3)\cdot($dy)  \)",
+"\( f($a2,$b2) \approx ($c2)\cdot($dx) + ($c3)\cdot($mdy) \)",
+"\( f($a2,$b2) \approx ($c2)\cdot($mdx) + ($c3)\cdot($mdy)  \)",
+    );
+$correct = $allAns[0];
+@incorrAns = @allAns[1..$#allAns];
+
+if ($numc == 1){ # show correct answer
+    @slicei = NchooseK(scalar(@incorrAns),3); # choose 3 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons(
+    [[$correct,@randi],
+    "None of the above"],0);  # correct index 0
+    }
+else { # don't show the correct answer
+    @slicei = NchooseK(scalar(@incorrAns),4); # choose 4 incorrect to show
+    @randi = @incorrAns[@slicei];
+    $radio1 = RadioButtons([[@randi,],"None of the above"],4);  # correct index 4
+    }
+
+BEGIN_PGML
+Suppose [`z=f(x,y)`] is a differentiable function, where [`f([$a1],[$b1])=[$fab]`],  [`f_x([$a1],[$b1])=[$fxab]`], and [`f_y([$a1],[$b1])=[$fyab]`].  
+
+Select the correct form, if any, of the approximation of [`f([$a2],[$b2])`] using the differential of [`f`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+Correct answer: [@ $radio1->correct_ans() @]*
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

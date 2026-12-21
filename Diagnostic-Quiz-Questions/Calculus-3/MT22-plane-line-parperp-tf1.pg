@@ -1,0 +1,66 @@
+## DESCRIPTION
+##    Calculus 3: line parallel to plane (binary choice)
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+# Display different variables (two distinct):
+@vec = qw(a b c v w r s z);
+$a = $vec[random(0,$#vec,1)];
+do {$b = $vec[random(0,$#vec,1)];} until ($b ne $a);
+
+# Word to display
+@word = ("parallel","perpendicular");
+$iw = random(0,1,1);
+$parperp = $word[$iw];
+
+
+# Condition that determines the truth of the statement:
+#   Here, the order of terms in the difference.
+@allAns = ("\vec{v} \cdot \vec{n} = 0",
+    "\vec{v} \times \vec{n} = \vec{0}",
+           );
+$n = random(0,1,1);
+$rhs = $allAns[$n];
+
+# Correctness condition checked:
+if ($n == $iw) {
+    $correct = "True";
+    }
+else {
+    $correct = "False";
+}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+*True or false:* If a line with direction vector [`\vec{v}`] is [$parperp] to a plane with normal vector [`\vec{n}`], then [` [$rhs] `]. (Assume all vectors are three-dimensional.)
+ 
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

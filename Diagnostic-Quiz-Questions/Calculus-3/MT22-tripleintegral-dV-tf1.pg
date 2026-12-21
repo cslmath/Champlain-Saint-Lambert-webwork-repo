@@ -1,0 +1,73 @@
+## DESCRIPTION
+##    Calculus 3: Order of integration - binary answer
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "parserRadioButtons.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT(); # So no problem number given 
+$showPartialCorrectAnswers = 0;   # set to 0 because multiple choice
+
+Context("Numeric");
+# Set Parameters
+$xl = random(-9,5,1);
+$xu = $xl + random(1,4,1);
+do {$yl = random(-9,5,1);} until ($yl != $xl);
+$yu = $yl + random(1,4,1);
+do {$zl = random(-9,5,1);} until (($zl != $xl) && ($zl != $yl));
+$zu = $zl + random(1,4,1);
+
+@order = ("dx\,dy\,dz",
+          "dx\,dz\,dy",
+          "dy\,dx\,dz",
+          "dy\,dz\,dx",
+          "dz\,dx\,dy",
+          "dz\,dy\,dx",
+          );
+@ints = ("\int_{$zl}^{$zu} \int_{$yl}^{$yu} \int_{$xl}^{$xu}",  #dxdydz
+        "\int_{$yl}^{$yu} \int_{$zl}^{$zu} \int_{$xl}^{$xu} ", #dxdzdy
+        "\int_{$zl}^{$zu} \int_{$xl}^{$xu} \int_{$yl}^{$yu}",  #dydxdz
+        "\int_{$xl}^{$xu} \int_{$zl}^{$zu} \int_{$yl}^{$yu} ", #dydzdx
+        "\int_{$yl}^{$yu} \int_{$xl}^{$xu} \int_{$zl}^{$zu}",  #dzdxdy
+        "\int_{$xl}^{$xu} \int_{$yl}^{$yu} \int_{$zl}^{$zu} ", #dzdydx
+         );
+         
+$i1 = random(0,5,1);
+$i2 = random(0,5,1);
+
+$dV = $order[$i1];
+$intorder = $ints[$i2];
+
+# Condition for correctness.
+$correct = "False";
+if ($i1 == $i2){$correct = "True";}
+    
+$radio1 = RadioButtons(
+	["True",
+	"False"],
+	$correct,  # Correct answer
+	);
+
+BEGIN_PGML
+Let [`f(x,y,z)`] be continuous over the box [`B = [[$xl],[$xu]] \times [[$yl],[$yu]] \times [[$zl],[$zu]] `]. 
+
+*True or False.* If [` [$intorder] f(x,y,z) \, dV `], then [`dV = [$dV]`].  
+[@ $radio1->buttons() @]*
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( $radio1->cmp() );
+
+BEGIN_PGML_SOLUTION
+The statement is [$correct].
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();

@@ -1,0 +1,107 @@
+## DESCRIPTION
+## Vector quiz question - multi-select
+##   Vector expressions that are true or false
+## ENDDESCRIPTION
+
+DOCUMENT();
+  loadMacros(
+    "PGstandard.pl",
+    "PGML.pl",
+    "MathObjects.pl",
+    "PGchoicemacros.pl",
+    "PGcourse.pl",
+  );
+#TEXT(beginproblem());
+TEXT();                         # So no problem number given 
+$showPartialCorrectAnswers = 0; # set to 0 because multiple choice
+
+Context("Numeric");
+# Set parameters:
+
+
+#   Word to display
+@wordchoice = ("false","true");
+$n = random(0,1,1);
+$word = $wordchoice[$n];
+
+
+# The full list of answers of three categories (at least 4 in each)
+@allF = ("\( |\vec{a}\cdot\vec{b}| = |\vec{a}||\vec{b}|\)",
+         "\( |\vec{a} + \vec{b}| = |\vec{a}| + |\vec{b}|\)",
+         "\( |\vec{a}\times\vec{b}| = |\vec{a}||\vec{b}|\) ",
+         "\( \vec{a}\times\vec{b} = \vec{b}\times\vec{a} \)",
+         "\( k (\vec{a}\cdot\vec{b}) = (k\vec{a})\cdot(k\vec{b}) \), where \(k\) is scalar",
+         "\( (\vec{a}+\vec{b})\times \vec{c} = \vec{c}\times\vec{a}+\vec{c}\times\vec{b} \)",
+         "If \( \vec{a}\cdot\vec{b} = 0 \), then \( \vec{a}=\vec{0}\) or \( \vec{b} = \vec{0} \)",
+         "If \( \vec{a}\times\vec{b} = \vec{0} \), then \( \vec{a}=\vec{0}\) or \( \vec{b} = \vec{0} \)",
+             );
+@allT = ("\( \vec{a}\cdot\vec{b} = \vec{b}\cdot\vec{a}  \)", 
+         "\( |\vec{a}\times\vec{b}| = |\vec{b}\times\vec{a}| \)",
+         "\( k (\vec{a}\cdot\vec{b}) = \vec{a}\cdot(k\vec{b}) \), where \(k\) is scalar",
+         "\( (\vec{a}+\vec{b})\times \vec{c} = \vec{a}\times\vec{c}+\vec{b}\times\vec{c} \)",
+         "\( (\vec{a}\times\vec{b})\cdot \vec{a} = 0 \)",
+         "If \( \vec{a}\times\vec{b} = \vec{0} \) and \( \vec{a}\cdot\vec{b} = 0 \), then \( \vec{a}=\vec{0}\) or \( \vec{b} = \vec{0} \)",
+         "\( (\vec{a} + \vec{b})\times\vec{a} = \vec{b}\times\vec{a} \)",
+         "\( |\vec{a}\cdot\vec{b}|\le |\vec{a}||\vec{b}|\) ",
+             );
+
+# Correct answers from one category or another
+if ($n == 0){ # less
+    @corrAns = @allF;
+    @incorrAns = @allT;  
+}
+else { # ful
+    @incorrAns = @allF;
+    @corrAns = @allT;   
+}
+# Correct answers to display
+#     $numc: Display 0 to 4 correct answers
+#     @slicec: indices of subset of correct answers
+#     @randc: subset of correct answers
+$numc = random(0,4,1);  # number correct answers up to max 4
+@slicec = NchooseK(scalar(@corrAns),$numc);
+@corrAns = @corrAns[@slicec];
+# Incorrect answers to display
+#     $numi: Display 4-$numc incorrect answers
+#     @slicei: indices of subset of incorrect answers
+#     @randi: subset of incorrect answers
+$numi = 4 - $numc;
+@slicei = NchooseK(scalar(@incorrAns),$numi);
+@incorrAns = @incorrAns[@slicei];
+
+$quest = ();
+$multichoice = new_checkbox_multiple_choice();
+if ($numc != 0){ # show at least one correct
+    $multichoice -> qa (
+        $quest, 
+    @corrAns,
+    );
+    $multichoice -> extra(
+    @incorrAns,
+    );
+} else { # show no correct choice ("None of the above" is correct answer)
+   $multichoice -> qa (
+        $quest, 
+        "None of the above",
+    );
+    $multichoice -> extra(
+    @incorrAns,
+    );
+}
+$multichoice -> makeLast("None of the above");
+
+BEGIN_PGML
+Select the statement(s), if any, that are [$word] for any vectors in [`\mathbb{R}^3`].
+[@ $multichoice->print_a() @]*  
+END_PGML
+############################
+#  Answer evaluation
+install_problem_grader(~~&std_problem_grader);
+ANS( checkbox_cmp( $multichoice->correct_ans() ) );
+
+BEGIN_PGML_SOLUTION
+Correct answer(s): [@ $multichoice->correct_ans() @]*  
+END_PGML_SOLUTION
+
+COMMENT("Diagnostic test question. Do not assign for homework.");
+ENDDOCUMENT();
